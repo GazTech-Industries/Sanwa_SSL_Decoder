@@ -28,6 +28,17 @@ Receiver GND ──────────────── ESP32 GND
 
 ESP32 pins are 3.3 V only. Measure the SSL line's idle level before you connect it. If it is above 3.3 V, use a divider or a level shifter. The 1k series resistor is recommended either way.
 
+## Installing
+
+PlatformIO (`platformio.ini`), pinned to a release tag:
+
+```ini
+lib_deps =
+    https://github.com/GazTech-Industries/Sanwa_SSL_Decoder.git#v1.0.0
+```
+
+Arduino IDE: download the repository as a zip and use *Sketch > Include Library > Add .ZIP Library*.
+
 ## Usage
 
 ```cpp
@@ -86,3 +97,5 @@ cd test
 g++ -std=c++11 -Wall -Wextra -I. -I../src ../src/sanwa_ssl.cpp test_sanwa_ssl.cc -o test_sanwa_ssl
 ./test_sanwa_ssl
 ```
+
+GitHub Actions runs these tests and builds the example for an ESP32-S3 and an ESP32-C3 on every push. To release a new version, bump `version` in both `library.json` and `library.properties` and merge to main; the `vX.Y.Z` tag is made automatically.
