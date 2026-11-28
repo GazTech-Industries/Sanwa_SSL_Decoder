@@ -401,4 +401,6 @@ FodyWeavers.xsd
 *.sln.iml
 test/test_sanwa_ssl
 /.vscode
-test/test_sanwa_ssl.cc
+
+# PlatformIO
+.pio/

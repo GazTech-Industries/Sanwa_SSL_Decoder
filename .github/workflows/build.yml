@@ -1,6 +1,6 @@
 # Builds the example for an ESP32-S3 and an ESP32-C3 with PlatformIO (pioarduino,
 # Arduino core 3.x on ESP-IDF 5.x) on every push and pull request.
-# It also runs the frame tests in test/ on the runner (no ESP32 needed).
+# It also runs the decoder tests in test/ on the runner, with a fake UART (no ESP32 needed).
 
 name: Build
 
@@ -38,7 +38,7 @@ jobs:
         run: >
           pio ci --lib=. --board=${{ matrix.board }}
           --project-option="platform=https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip"
-          examples/arduino/ssl_example/ssl_example
+          examples/arduino/ssl_example
 
   host-tests:
     name: Host tests
@@ -48,5 +48,5 @@ jobs:
       - name: Build and run
         working-directory: test
         run: |
-          g++ -std=c++11 -Wall -Wextra -Werror -I../src test_sbus_frame.cc -o test_sbus_frame
-          ./test_sbus_frame
+          g++ -std=c++11 -Wall -Wextra -Werror -I. -I../src ../src/sanwa_ssl.cpp test_sanwa_ssl.cc -o test_sanwa_ssl
+          ./test_sanwa_ssl
