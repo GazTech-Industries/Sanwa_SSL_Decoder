@@ -1,0 +1,48 @@
+This is an ordinary UART. 10 bytes of data are transmitted in each frame. I'll get to what they mean later.
+
+The UART configuration is as follows.
+
+Baud rate: 115200
+Parity: none
+Databits: 8
+Polarity: Idle high
+Bit order: LSB
+Stop bits: 1
+So there we have it, the sum signal in digital form. Anyone who misses something like that at Sanwa's (like me) and looked enviously at Futaba's SBUS can now breathe a sigh of relief. There is a solution. ^^
+
+The levels are microprocessor "suitable" and do not require any further adjustments. However, a series of resistance of 1k as protection would certainly be recommended. Any microprocessor with a UART can process this signal without large handstands.
+
+Now to the structure of the data frame. As can be seen in the last DSO image in the last post, the frame consists of ten bytes. The good news is that the length is constant. At least I couldn't find any frames of different lengths in the few hours the analysis was running.
+
+I suspected the following rough frame structure.
+
+header	payload	Checksum (CRC)
+Data[0]	Data[1..8]	Data[9]
+
+
+Admittedly, at the beginning, when I looked at the payload data, I was faced with a rather puzzling mystery. Somehow I expected different numbers. After playing with the spark for a while, it fell off my eyes like scales.
+
+header	Data1	Data2	Data3	Data4	Data5	Data6	Data7	Data8	CRC
+0x01	CH1 (High)	CH1 (Low)	CH2 (High)	CH2 (Low)	CH3(High)	CH3(Llow)	CH4(High)	CH4 (Low)	CRC
+header1
+The header byte always has the value 0x01.
+CHx High and Low Byte2
+The RC channels are transmitted as 16-bit values and correspond to the analog pulse duration. The unit is microseconds.
+CRC3
+The CRC value corresponds to the sum of the first 9 bytes of the frame, masked to 8 bits.
+Notes
+
+Since this value can also occur within the data and the checksum, frame synchronization via the header byte is unfortunately not possible. The synchronization from the receiver to the frame must therefore be done via a timeout, i.e. to the time between the frames.
+At first I was a bit surprised that the pulse duration was transmitted. On the other hand, this means that the servo behaves the same for PWM and SSL connections. As an example:
+HighByte: 0x03,
+LowByte: 0xE8
+Combines to 0x3E8 or 1000d which corresponds to a pulse duration of 1000us / 1ms
+The CRC is not really a checksum but a normal sum. Of the sum, only the low byte is taken into account.
+I have no records saved. In the near future, I will take another closer look at the four channels and compare them with the adjusters on the MT-44.
+
+What is still missing is the decoding of the Code10 functionality, which will be included in a later post.
+
+
+Source:
+
+https://www.rockcrawler.de/thread/53096-sanwa-ssl-protokoll-reverse-engineered/
