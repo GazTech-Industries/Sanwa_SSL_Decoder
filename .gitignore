@@ -399,5 +399,5 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
-/test
+/test/test_sanwa_ssl
 /.vscode
