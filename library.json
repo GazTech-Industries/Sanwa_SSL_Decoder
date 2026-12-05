@@ -1,6 +1,6 @@
 {
   "name": "Gaz Tech Industries Sanwa SSL",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Decoder for the Sanwa SSL receiver protocol: reads the 4 channels sent by Sanwa receivers in SSL mode (115200 baud UART, 10-byte frames) and reports each as a pulse width in microseconds.",
   "keywords": "sanwa, rc, receiver, ssl, esp32",
   "repository": {
