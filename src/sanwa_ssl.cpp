@@ -16,10 +16,11 @@
 *    idle for its RX timeout (1 symbol by default), so each frame becomes
 *    available in one piece and the reasoning still holds.
 *
-* 2. Frame content. A frame must start with 0x01, match its checksum and
-*    have plausible pulse widths. After a good frame the next byte is taken
-*    as the next header. After a bad one the decoder slides to the next 0x01
-*    already in the buffer, so a real frame is never thrown away.
+* 2. Frame content. A frame must start with a header byte (0x01 or 0x02),
+*    match its checksum and have plausible channel values. After a good
+*    frame the next byte is taken as the next header. After a bad one the
+*    decoder slides to the next header byte already in the buffer, so a
+*    real frame is never thrown away.
 *
 * Content alone can lock onto the wrong alignment when the sticks are held
 * perfectly still (the stream then repeats every 10 bytes, and a shifted
@@ -81,7 +82,7 @@ bool SslRx::Read() {
 }
 
 bool SslRx::Parse(const uint8_t byte) {
-  if ((len_ == 0) && (byte != HEADER_)) {
+  if ((len_ == 0) && !IsHeader(byte)) {
     return false;
   }
   buf_[len_++] = byte;
@@ -100,7 +101,7 @@ bool SslRx::Parse(const uint8_t byte) {
 }
 
 bool SslRx::Decode(SslData *out) const {
-  if (buf_[0] != HEADER_) {
+  if (!IsHeader(buf_[0])) {
     return false;
   }
   uint8_t sum = 0;
@@ -121,10 +122,10 @@ bool SslRx::Decode(SslData *out) const {
   return true;
 }
 
-/* Slide to the next 0x01 in the buffer, keeping the bytes after it */
+/* Slide to the next header byte in the buffer, keeping the bytes after it */
 void SslRx::Resync() {
   for (int8_t i = 1; i < FRAME_LEN_; i++) {
-    if (buf_[i] == HEADER_) {
+    if (IsHeader(buf_[i])) {
       len_ = FRAME_LEN_ - i;
       for (int8_t j = 0; j < len_; j++) {
         buf_[j] = buf_[i + j];

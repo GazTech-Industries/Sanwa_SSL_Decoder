@@ -6,7 +6,8 @@
 * https://www.rockcrawler.de/thread/53096-sanwa-ssl-protokoll-reverse-engineered/
 *
 * Frame (10 bytes, 115200 8N1, idle high, not inverted):
-*   [0]     0x01 header
+*   [0]     header, 0x01 or 0x02 (meaning of 0x02 unknown; a real Sanwa radio
+*           capture sends it on ~5% of frames, with normal channel data)
 *   [1..8]  CH1..CH4 as big-endian uint16 pulse widths in microseconds
 *   [9]     sum of bytes [0..8], low 8 bits
 */
@@ -57,13 +58,19 @@ class SslRx {
   static constexpr int32_t BAUD_ = 115200;
   /* SSL message defs */
   static constexpr int8_t FRAME_LEN_ = 10;
+  /* Header bytes seen on real hardware: mostly 0x01, sometimes 0x02 */
   static constexpr uint8_t HEADER_ = 0x01;
+  static constexpr uint8_t HEADER_ALT_ = 0x02;
+  static inline bool IsHeader(const uint8_t b) {
+    return (b == HEADER_) || (b == HEADER_ALT_);
+  }
   /*
-  * Plausibility limits for a channel's pulse width. Real frames sit well
-  * inside these; misaligned windows usually land outside them, because
-  * the 0x01 header byte ends up as a channel's high byte (256-511 us).
+  * Plausibility limits for a channel value. These are loose on purpose:
+  * a real capture had the throttle channel swing from 258 to 1325, so a
+  * tighter lower bound throws away genuine frames at full brake. Frame
+  * alignment comes from the gap and the checksum, not from this range.
   */
-  static constexpr uint16_t MIN_PULSE_US_ = 500;
+  static constexpr uint16_t MIN_PULSE_US_ = 100;
   static constexpr uint16_t MAX_PULSE_US_ = 2500;
   /*
   * Line idle time that marks a frame boundary. Bytes within a frame are
