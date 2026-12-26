@@ -34,7 +34,7 @@ PlatformIO (`platformio.ini`), pinned to a release tag:
 
 ```ini
 lib_deps =
-    https://github.com/GazTech-Industries/Sanwa_SSL_Decoder.git#v1.0.0
+    https://github.com/GazTech-Industries/Sanwa_SSL_Decoder.git#v1.0.1
 ```
 
 Arduino IDE: download the repository as a zip and use *Sketch > Include Library > Add .ZIP Library*.
@@ -84,7 +84,7 @@ If the loop is too slow to see the gaps, only the content check is left. Then th
 
 These values come from the write-up or are estimates. Check them against a logic analyzer capture:
 
-- **Gap threshold.** The 500 µs value assumes the gap between frames is longer than that. If it is shorter, gap sync never triggers and the decoder relies on content checks only.
+- **Gap threshold.** The 500 µs value assumes the gap between frames is longer than that. A capture from one Sanwa radio showed a gap of about 1.8 ms (a frame every 2.6 ms). If another radio's gap is shorter than 500 µs, gap sync never triggers and the decoder relies on content checks only.
 - **Channel range.** 100-2500 is assumed to cover every real channel value. A capture from a Sanwa radio showed the throttle channel reaching 258 at full brake, so the range is kept loose.
 - **Code10 data.** The write-up mentions Code10 but doesn't decode it, so this library doesn't either.
 

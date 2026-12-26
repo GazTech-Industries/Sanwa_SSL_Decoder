@@ -15,11 +15,12 @@ static int failures = 0;
 #define CHECK(cond) do { if (!(cond)) { \
   std::printf("FAIL line %d: %s\n", __LINE__, #cond); failures++; } } while (0)
 
-/* Builds a 10-byte frame: 0x01, CH1..CH4 big-endian, sum of bytes 0-8 */
-static std::vector<uint8_t> Frame(uint16_t a, uint16_t b, uint16_t c, uint16_t d) {
+/* Builds a 10-byte frame: header, CH1..CH4 big-endian, sum of bytes 0-8 */
+static std::vector<uint8_t> Frame(uint16_t a, uint16_t b, uint16_t c, uint16_t d,
+                                  uint8_t header = 0x01) {
   const uint16_t ch[4] = {a, b, c, d};
   std::vector<uint8_t> f(10);
-  f[0] = 0x01;
+  f[0] = header;
   for (int i = 0; i < 4; i++) {
     f[1 + 2 * i] = uint8_t(ch[i] >> 8);
     f[2 + 2 * i] = uint8_t(ch[i] & 0xFF);
@@ -69,7 +70,35 @@ int main() {
     CHECK(rx.bad_frames() == 1);
   }
 
-  /* A channel outside 500..2500 us is rejected */
+  /* What a real Sanwa radio sends (5 Dec 2026 capture): 0x02 as the header on
+  * about 1 frame in 20, and a throttle from 1325 down to 258 at full brake.
+  * Every one of these frames must be read, or the throttle freezes. */
+  for (int header = 1; header <= 2; header++) {
+    HardwareSerial uart;
+    gti::SslRx rx(&uart);
+    rx.Begin();
+    for (int throttle = 1325; throttle >= 258; throttle--) {
+      Wait(1700);
+      CHECK(!rx.Read());
+      Send(uart, Frame(1500, uint16_t(throttle), 1500, 1500, uint8_t(header)));
+      CHECK(rx.Read());
+      CHECK(Is(rx.data(), 1500, uint16_t(throttle), 1500, 1500));
+      if (failures > 10) break;
+    }
+    CHECK(rx.bad_frames() == 0);
+  }
+
+  /* Any other header is rejected */
+  {
+    HardwareSerial uart;
+    gti::SslRx rx(&uart);
+    rx.Begin();
+    Wait(1000);
+    Send(uart, Frame(1500, 1500, 1500, 1500, 0x03));
+    CHECK(!rx.Read());
+  }
+
+  /* A channel outside 100..2500 is rejected */
   {
     HardwareSerial uart;
     gti::SslRx rx(&uart);
